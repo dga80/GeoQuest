@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoQuest — Atlas 3D y Entrenamiento Geográfico</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior sobria -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◈</span>
+        <span class="brand-name">GeoQuest</span>
+        <span class="brand-sub">Globo 3D · Entrenamiento Espacial</span>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat">
+          <span class="stat-label">Puntuación</span>
+          <span class="stat-value" id="score-val">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Racha</span>
+          <span class="stat-value" id="streak-val">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="timer-label">Tiempo</span>
+          <span class="stat-value" id="timer-val">00:00</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Progreso</span>
+          <span class="stat-value" id="progress-val">0 / 0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Récord</span>
+          <span class="stat-value" id="record-val">—</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cuerpo principal -->
+    <main class="main-layout">
+      <!-- Panel lateral -->
+      <aside class="sidebar">
+        <section class="panel config-panel">
+          <h2 class="panel-title">Configuración</h2>
+
+          <div class="field">
+            <label for="mode-select">Modo de juego</label>
+            <select id="mode-select">
+              <option value="conquest">Conquista de mapa (clic en territorio)</option>
+              <option value="typing">Escritura libre (nombre / capital)</option>
+              <option value="pinpoint">Pinpoint (precisión en km)</option>
+              <option value="survival">Supervivencia (3 vidas)</option>
+              <option value="atlas">Modo Atlas (exploración y dominio)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="scope-select">Ámbito geográfico</label>
+            <select id="scope-select">
+              <option value="spain">España (52 provincias)</option>
+              <option value="Europe">Europa</option>
+              <option value="North America">América del Norte</option>
+              <option value="South America">América del Sur</option>
+              <option value="Asia">Asia</option>
+              <option value="Africa">África</option>
+              <option value="Oceania">Oceanía</option>
+              <option value="world">Todo el mundo</option>
+            </select>
+          </div>
+
+          <div class="field" id="level-wrap">
+            <label for="level-select">Nivel de conocimiento</label>
+            <select id="level-select">
+              <option value="all">Todos los niveles</option>
+              <option value="1">Nivel 1 — Básico</option>
+              <option value="2">Nivel 2 — Intermedio</option>
+              <option value="3">Nivel 3 — Avanzado</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button id="start-btn" class="btn btn-primary">Iniciar sesión</button>
+            <button id="review-btn" class="btn btn-secondary" style="display: none;">Repasar fallos (0)</button>
+          </div>
+        </section>
+
+        <!-- Panel de cuestión activa -->
+        <section class="panel question-panel" id="question-panel">
+          <div class="question-meta">
+            <span class="badge" id="q-level-badge">Modo</span>
+            <span class="badge badge-muted" id="q-scope-badge">España</span>
+          </div>
+
+          <p class="question-prompt" id="question-text">
+            Elige modo y ámbito y pulsa «Iniciar sesión».
+          </p>
+
+          <!-- Contenedor dinámico: botones 1-4, input de escritura o instrucciones de mapa -->
+          <div id="interaction-area"></div>
+
+          <div class="feedback-box" id="feedback-box" style="display: none;">
+            <p id="feedback-text"></p>
+            <p class="feedback-detail" id="feedback-detail"></p>
+          </div>
+
+          <button id="next-btn" class="btn btn-secondary" style="display: none;">Siguiente →</button>
+        </section>
+
+        <!-- Panel de información en Modo Atlas -->
+        <section class="panel atlas-panel" id="atlas-panel" style="display: none;">
+          <h2 class="panel-title">Ficha geográfica</h2>
+          <p class="atlas-hint" id="atlas-hint">Haz clic en cualquier país o provincia de España en el globo.</p>
+          <div id="atlas-info" style="display: none;">
+            <div class="atlas-row"><span>Territorio</span><strong id="atlas-name">—</strong></div>
+            <div class="atlas-row"><span>Capital</span><strong id="atlas-capital">—</strong></div>
+            <div class="atlas-row"><span>Región / Continente</span><strong id="atlas-region">—</strong></div>
+            <div class="atlas-row"><span>Nivel</span><strong id="atlas-level">—</strong></div>
+            <div class="atlas-row"><span>Dominio personal</span><strong id="atlas-mastery">Sin intentos</strong></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Área del Globo 3D -->
+      <section class="map-container" id="globe-container">
+        <div class="map-toolbar">
+          <span class="map-coords" id="map-coords">Arrastra para rotar · Rueda para zoom</span>
+          <div class="map-controls">
+            <button class="btn-icon" id="zoom-in-btn" title="Acercar">+</button>
+            <button class="btn-icon" id="zoom-out-btn" title="Alejar">−</button>
+            <button class="btn-icon" id="zoom-reset-btn" title="Vista global">⟲</button>
+          </div>
+        </div>
+        <div id="labels-layer" class="labels-layer"></div>
+        <div class="map-tooltip" id="map-tooltip" style="display: none;"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/countries_geo.js"></script>
+  <script src="vendor/spain_provinces_geo.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
